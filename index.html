@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOHA GAMING</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050a0f;color:#e0f0ff;font-family:'Rajdhani',sans-serif;min-height:100vh}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect}=React;
+const ADMIN_EMAIL="@Moha0917";
+const ADMIN_PASS="19194545";
+const TIKTOK_URL="https://www.tiktok.com/@user5410860884966";
+const CATS=["すべて","キーボード","マウス","ヘッドセット","モニター","ゲーミングPC","GPU","CPU","ケース","マウスパッド","チェア"];
+const INIT_PRODUCTS=[
+  {id:1,name:"ProX メカニカルキーボード RGB",cat:"キーボード",price:12800,img:"https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=400",desc:"青軸採用、フルRGB対応の高性能メカニカルキーボード",stock:15},
+  {id:2,name:"SniperX Pro ゲーミングマウス",cat:"マウス",price:8900,img:"https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400",desc:"25600DPI対応、軽量68g設計のプロ仕様マウス",stock:22},
+  {id:3,name:"HyperSound 7.1 ヘッドセット",cat:"ヘッドセット",price:15800,img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400",desc:"7.1chサラウンド、ノイズキャンセリングマイク搭載",stock:8},
+  {id:4,name:"UltraView 27\" 240Hz モニター",cat:"モニター",price:48000,img:"https://images.unsplash.com/photo-1547119957-637f8679db1e?w=400",desc:"1ms応答速度、IPS液晶、HDR対応",stock:5},
+  {id:5,name:"MegaRig Pro ゲーミングPC",cat:"ゲーミングPC",price:280000,img:"https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=400",desc:"RTX 4090搭載、最高スペックゲーミングPC",stock:3},
+  {id:6,name:"SpeedPad XL マウスパッド",cat:"マウスパッド",price:3200,img:"https://images.unsplash.com/photo-1616588589676-62b3bd4ff6d2?w=400",desc:"900x400mm大型マウスパッド、撥水加工",stock:30},
+  {id:7,name:"TitanChair Pro ゲーミングチェア",cat:"チェア",price:68000,img:"https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?w=400",desc:"腰痛対策腰サポート付き、4Dアームレスト",stock:6},
+];
+
+const S=`
+body{background:#050a0f}
+.app{min-height:100vh;background:#050a0f;color:#e0f0ff}
+.nav{background:rgba(5,10,15,0.97);border-bottom:1px solid #1a3a5c;padding:0 20px;display:flex;align-items:center;gap:10px;height:60px;position:sticky;top:0;z-index:100;flex-wrap:wrap}
+.logo{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;color:#00f0ff;text-shadow:0 0 30px rgba(0,240,255,0.4);flex:1;letter-spacing:2px}
+.logo span{color:#fff}
+.nbtn{background:transparent;border:1px solid #1a3a5c;color:#e0f0ff;padding:7px 14px;border-radius:4px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:14px;transition:all .2s;white-space:nowrap}
+.nbtn:hover{border-color:#00f0ff;color:#00f0ff}
+.nbtn.prim{background:linear-gradient(135deg,#003888,#0060cc);border-color:#00f0ff;color:#00f0ff}
+.nbtn.cart{position:relative}
+.badge{position:absolute;top:-7px;right:-7px;background:#ff3366;color:#fff;border-radius:50%;width:19px;height:19px;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.utag{background:#00f0ff20;border:1px solid #00f0ff50;color:#00f0ff;padding:3px 10px;border-radius:10px;font-size:12px}
+.atag{background:#ff336620;border:1px solid #ff336650;color:#ff3366;padding:3px 10px;border-radius:10px;font-size:12px}
+.hero{padding:50px 20px 30px;text-align:center;background:linear-gradient(180deg,#00f0ff0a 0%,transparent 100%);border-bottom:1px solid #1a3a5c20}
+.hero h1{font-family:'Orbitron',monospace;font-size:clamp(20px,4vw,44px);font-weight:900;color:#fff;line-height:1.25}
+.hero h1 span{color:#00f0ff}
+.hero p{color:#6a90b0;margin-top:10px;font-size:16px}
+.cats{display:flex;gap:8px;padding:18px 20px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #1a3a5c20}
+.cats::-webkit-scrollbar{display:none}
+.cbt{white-space:nowrap;padding:7px 16px;border:1px solid #1a3a5c;border-radius:20px;background:transparent;color:#6a90b0;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:13px;transition:all .2s}
+.cbt.act{border-color:#00f0ff;color:#00f0ff;background:#00f0ff15}
+.srow{padding:14px 20px;display:flex;gap:10px}
+.sinp{flex:1;background:#0a1520;border:1px solid #1a3a5c;border-radius:6px;padding:9px 14px;color:#e0f0ff;font-family:'Rajdhani',sans-serif;font-size:14px;outline:none}
+.sinp:focus{border-color:#00f0ff}
+.sinp::placeholder{color:#3a5a7a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;padding:0 20px 30px}
+.card{background:#0a1520;border:1px solid #1a3a5c;border-radius:10px;overflow:hidden;transition:all .2s;cursor:default}
+.card:hover{border-color:#00f0ff;transform:translateY(-3px);box-shadow:0 8px 30px #00f0ff15}
+.cimg{width:100%;height:165px;object-fit:cover}
+.cbody{padding:14px}
+.ccat{font-size:11px;color:#00f0ff;text-transform:uppercase;letter-spacing:1px}
+.cname{font-size:15px;font-weight:600;margin:4px 0;color:#e0f0ff;line-height:1.3}
+.cprice{font-family:'Orbitron',monospace;font-size:17px;color:#00f0ff;font-weight:700}
+.cstock{font-size:11px;color:#6a90b0;margin-top:3px}
+.cdesc{font-size:12px;color:#6a90b0;margin-top:7px;line-height:1.5}
+.abtn{width:100%;margin-top:12px;padding:9px;background:linear-gradient(135deg,#003888,#0060cc);border:none;border-radius:5px;color:#fff;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;transition:all .2s;letter-spacing:.5px}
+.abtn:hover{background:linear-gradient(135deg,#0050aa,#00b0ff)}
+.empty{text-align:center;padding:60px;color:#3a5a7a;font-size:16px}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:#080f18;border:1px solid #1a3a5c;border-radius:14px;width:100%;max-width:500px;max-height:92vh;overflow-y:auto}
+.mhead{padding:20px;border-bottom:1px solid #1a3a5c;display:flex;justify-content:space-between;align-items:center}
+.mhead h2{font-family:'Orbitron',monospace;font-size:16px;color:#00f0ff;letter-spacing:1px}
+.xbtn{background:transparent;border:none;color:#6a90b0;font-size:22px;cursor:pointer;padding:2px 8px;line-height:1}
+.xbtn:hover{color:#ff3366}
+.mbody{padding:22px}
+.tabrow{display:flex;border-bottom:1px solid #1a3a5c;margin-bottom:18px}
+.tab{flex:1;padding:11px;text-align:center;cursor:pointer;font-size:14px;color:#6a90b0;border-bottom:2px solid transparent;transition:all .2s;font-weight:600}
+.tab.act{color:#00f0ff;border-bottom-color:#00f0ff}
+.inp{width:100%;background:#0d1f30;border:1px solid #1a3a5c;border-radius:7px;padding:11px 13px;color:#e0f0ff;font-family:'Rajdhani',sans-serif;font-size:14px;margin-bottom:13px;outline:none;transition:border-color .2s}
+.inp:focus{border-color:#00f0ff}
+.inp::placeholder{color:#3a5a7a}
+select.inp option{background:#0a1520}
+.bfull{width:100%;padding:13px;border:none;border-radius:7px;cursor:pointer;font-family:'Orbitron',monospace;font-size:13px;font-weight:700;transition:all .2s;letter-spacing:.5px}
+.bcyan{background:linear-gradient(135deg,#004499,#00c0ff);color:#fff}
+.bcyan:hover{opacity:.88}
+.err{color:#ff3366;font-size:13px;margin-bottom:12px;padding:9px;background:#ff336612;border-radius:5px;border-left:3px solid #ff3366}
+.ok{color:#00ff88;font-size:13px;margin-bottom:12px;padding:9px;background:#00ff8812;border-radius:5px;border-left:3px solid #00ff88}
+.div{display:flex;align-items:center;gap:10px;margin:13px 0;color:#3a5a7a;font-size:12px}
+.div::before,.div::after{content:'';flex:1;height:1px;background:#1a3a5c}
+.gbtn{width:100%;padding:11px;border:1px solid #1a3a5c;border-radius:7px;background:#0d1f30;color:#e0f0ff;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:14px;display:flex;align-items:center;justify-content:center;gap:9px;transition:all .2s;margin-bottom:13px;font-weight:600}
+.gbtn:hover{border-color:#4285f4;color:#4285f4}
+.citem{display:flex;gap:13px;padding:13px 0;border-bottom:1px solid #1a3a5c}
+.cimg2{width:65px;height:65px;object-fit:cover;border-radius:7px;border:1px solid #1a3a5c;flex-shrink:0}
+.cinfo{flex:1}
+.cname2{font-size:14px;font-weight:600;line-height:1.3}
+.cprice2{font-family:'Orbitron',monospace;font-size:13px;color:#00f0ff;margin-top:3px}
+.qctrl{display:flex;align-items:center;gap:9px;margin-top:8px}
+.qbtn{background:#1a3a5c;border:none;color:#e0f0ff;width:26px;height:26px;border-radius:4px;cursor:pointer;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center}
+.qbtn:hover{background:#00f0ff;color:#050a0f}
+.trow{display:flex;justify-content:space-between;padding:14px 0;font-size:16px;font-weight:600;border-top:1px solid #1a3a5c;margin-top:4px}
+.tprice{font-family:'Orbitron',monospace;color:#00f0ff;font-size:19px}
+.ttbox{background:#0d1f30;border:1px solid #00f0ff30;border-radius:10px;padding:18px;text-align:center;margin-bottom:18px}
+.ttbox h3{font-family:'Orbitron',monospace;font-size:14px;color:#00f0ff;margin-bottom:9px;letter-spacing:1px}
+.ttbox p{font-size:13px;color:#a0c0e0;line-height:1.7}
+.ttlink{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:10px 20px;background:linear-gradient(135deg,#ff0050,#cc0040);border:none;border-radius:22px;color:#fff;text-decoration:none;font-weight:700;font-size:13px;cursor:pointer;transition:opacity .2s;font-family:'Rajdhani',sans-serif;letter-spacing:.5px}
+.ttlink:hover{opacity:.82}
+.asec{margin-bottom:22px}
+.asec h3{font-family:'Orbitron',monospace;font-size:12px;color:#00f0ff;margin-bottom:13px;padding-bottom:7px;border-bottom:1px solid #1a3a5c;letter-spacing:1px}
+.prow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #1a3a5c10}
+.piimg{width:42px;height:42px;object-fit:cover;border-radius:5px;border:1px solid #1a3a5c;flex-shrink:0}
+.pinfo{flex:1;font-size:13px}
+.pname{font-weight:600;line-height:1.3}
+.pmeta{color:#00f0ff;font-family:'Orbitron',monospace;font-size:11px;margin-top:2px}
+.dbtn{background:#ff336618;border:1px solid #ff336645;color:#ff3366;padding:5px 9px;border-radius:4px;cursor:pointer;font-size:12px;font-family:'Rajdhani',sans-serif;white-space:nowrap}
+.dbtn:hover{background:#ff3366;color:#fff}
+.urow{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #1a3a5c}
+.uav{width:34px;height:34px;border-radius:50%;background:#003888;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#00f0ff;flex-shrink:0}
+.uinfo{font-size:13px}
+.uname{font-weight:600}
+.uemail{color:#6a90b0;font-size:11px;margin-top:2px}
+.ftag{font-size:11px;color:#6a90b0;text-align:center;margin-top:11px}
+.footer{text-align:center;padding:30px;border-top:1px solid #1a3a5c;color:#3a5a7a;font-size:13px;font-family:'Orbitron',monospace;letter-spacing:1px}
+`;
+
+function App(){
+  const [user,setUser]=useState(null);
+  const [isAdmin,setIsAdmin]=useState(false);
+  const [modal,setModal]=useState(null);
+  const [cart,setCart]=useState([]);
+  const [products,setProducts]=useState(INIT_PRODUCTS);
+  const [cat,setCat]=useState("すべて");
+  const [search,setSearch]=useState("");
+  const [users,setUsers]=useState([]);
+
+  const filtered=products.filter(p=>{
+    const mc=cat==="すべて"||p.cat===cat;
+    const ms=!search||p.name.toLowerCase().includes(search.toLowerCase())||p.cat.toLowerCase().includes(search.toLowerCase());
+    return mc&&ms;
+  });
+  const cartCount=cart.reduce((s,i)=>s+i.qty,0);
+  const cartTotal=cart.reduce((s,i)=>s+i.price*i.qty,0);
+
+  function addToCart(p){
+    if(!user&&!isAdmin){setModal("login");return;}
+    setCart(c=>{
+      const ex=c.find(i=>i.id===p.id);
+      if(ex)return c.map(i=>i.id===p.id?{...i,qty:i.qty+1}:i);
+      return[...c,{...p,qty:1}];
+    });
+  }
+  function removeFromCart(id){setCart(c=>c.filter(i=>i.id!==id))}
+  function changeQty(id,d){setCart(c=>c.map(i=>i.id===id?{...i,qty:Math.max(1,i.qty+d)}:i))}
+  function logout(){setUser(null);setIsAdmin(false);setCart([]);setModal(null)}
+
+  return(
+    <div className="app">
+      <style>{S}</style>
+      <nav className="nav">
+        <div className="logo">MOHA<span>GAMING</span></div>
+        {isAdmin&&<span className="atag">管理者</span>}
+        {user&&!isAdmin&&<span className="utag">{user.name}</span>}
+        {isAdmin&&<button className="nbtn prim" onClick={()=>setModal("admin")}>▶ 管理画面</button>}
+        {(user||isAdmin)&&<button className="nbtn" onClick={logout}>ログアウト</button>}
+        {!user&&!isAdmin&&<><button className="nbtn" onClick={()=>setModal("login")}>ログイン</button><button className="nbtn prim" onClick={()=>setModal("signup")}>新規登録</button></>}
+        <button className="nbtn cart" onClick={()=>(user||isAdmin)?setModal("cart"):setModal("login")}>
+          🛒 カート{cartCount>0&&<span className="badge">{cartCount}</span>}
+        </button>
+      </nav>
+
+      <div className="hero">
+        <h1>最高の<span>ゲーミング体験</span>を<br/>あなたの手に</h1>
+        <p>プロ仕様のゲーミングデバイスをお届けします　|　全品正規品保証</p>
+      </div>
+
+      <div className="srow">
+        <input className="sinp" placeholder="🔍　商品を検索... (例: キーボード, マウス)" value={search} onChange={e=>setSearch(e.target.value)}/>
+      </div>
+
+      <div className="cats">
+        {CATS.map(c=><button key={c} className={"cbt"+(cat===c?" act":"")} onClick={()=>setCat(c)}>{c}</button>)}
+      </div>
+
+      {filtered.length===0
+        ?<div className="empty">😞　商品が見つかりませんでした</div>
+        :<div className="grid">{filtered.map(p=><Card key={p.id} p={p} add={addToCart}/>)}</div>
+      }
+
+      <footer className="footer">© 2025 MOHA GAMING — ALL RIGHTS RESERVED</footer>
+
+      {modal==="login"&&<AuthModal mode="login" close={()=>setModal(null)} setModal={setModal} setUser={setUser} setIsAdmin={setIsAdmin} users={users} setUsers={setUsers}/>}
+      {modal==="signup"&&<AuthModal mode="signup" close={()=>setModal(null)} setModal={setModal} setUser={setUser} setIsAdmin={setIsAdmin} users={users} setUsers={setUsers}/>}
+      {modal==="cart"&&<CartModal close={()=>setModal(null)} cart={cart} remove={removeFromCart} changeQty={changeQty} total={cartTotal} setModal={setModal}/>}
+      {modal==="order"&&<OrderModal close={()=>setModal(null)} cart={cart} total={cartTotal} setCart={setCart} setModal={setModal}/>}
+      {modal==="admin"&&isAdmin&&<AdminModal close={()=>setModal(null)} products={products} setProducts={setProducts} users={users}/>}
+    </div>
+  );
+}
+
+function Card({p,add}){
+  return(
+    <div className="card">
+      <img className="cimg" src={p.img} alt={p.name} onError={e=>{e.target.src="https://placehold.co/400x165/0a1520/00f0ff?text=NO+IMAGE"}}/>
+      <div className="cbody">
+        <div className="ccat">{p.cat}</div>
+        <div className="cname">{p.name}</div>
+        <div className="cprice">¥{p.price.toLocaleString()}</div>
+        <div className="cstock">在庫: {p.stock}個</div>
+        {p.desc&&<div className="cdesc">{p.desc}</div>}
+        <button className="abtn" onClick={()=>add(p)}>🛒　カートに追加</button>
+      </div>
+    </div>
+  );
+}
+
+function AuthModal({mode,close,setModal,setUser,setIsAdmin,users,setUsers}){
+  const [tab,setTab]=useState(mode==="signup"?"signup":"login");
+  const [email,setEmail]=useState("");
+  const [pass,setPass]=useState("");
+  const [name,setName]=useState("");
+  const [err,setErr]=useState("");
+
+  function handleLogin(){
+    setErr("");
+    if(email===ADMIN_EMAIL&&pass===ADMIN_PASS){setIsAdmin(true);close();return;}
+    const u=users.find(u=>u.email===email&&u.pass===pass);
+    if(!u){setErr("メールアドレスまたはパスワードが間違っています");return;}
+    setUser(u);close();
+  }
+  function handleSignup(){
+    setErr("");
+    if(!name.trim()||!email.trim()||!pass.trim()){setErr("すべての項目を入力してください");return;}
+    if(pass.length<6){setErr("パスワードは6文字以上で入力してください");return;}
+    if(users.find(u=>u.email===email)){setErr("このメールアドレスは既に登録されています");return;}
+    const nu={id:Date.now(),name:name.trim(),email:email.trim(),pass};
+    setUsers(u=>[...u,nu]);
+    setUser(nu);close();
+  }
+  function handleGoogle(){
+    const gu={id:Date.now()+1,name:"Googleユーザー",email:"google_"+Date.now()+"@gmail.com",pass:"",isGoogle:true};
+    setUser(gu);close();
+  }
+
+  return(
+    <div className="mbg" onClick={e=>{if(e.target===e.currentTarget)close()}}>
+      <div className="modal">
+        <div className="mhead">
+          <h2>MOHA GAMING</h2>
+          <button className="xbtn" onClick={close}>✕</button>
+        </div>
+        <div className="mbody">
+          <div className="tabrow">
+            <div className={"tab"+(tab==="login"?" act":"")} onClick={()=>{setTab("login");setErr("")}}>ログイン</div>
+            <div className={"tab"+(tab==="signup"?" act":"")} onClick={()=>{setTab("signup");setErr("")}}>新規登録</div>
+          </div>
+          {err&&<div className="err">⚠ {err}</div>}
+          <button className="gbtn" onClick={handleGoogle}>
+            <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Googleでログイン
+          </button>
+          <div className="div">または</div>
+          {tab==="signup"&&<input className="inp" placeholder="お名前" value={name} onChange={e=>setName(e.target.value)}/>}
+          <input className="inp" placeholder="メールアドレス" value={email} onChange={e=>setEmail(e.target.value)}/>
+          <input className="inp" type="password" placeholder="パスワード" value={pass} onChange={e=>setPass(e.target.value)} onKeyDown={e=>e.key==="Enter"&&(tab==="login"?handleLogin():handleSignup())}/>
+          <button className="bfull bcyan" onClick={tab==="login"?handleLogin:handleSignup}>
+            {tab==="login"?"ログイン":"アカウント作成"}
+          </button>
+          <div className="ftag">管理者の方は専用アカウントでログインしてください</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CartModal({close,cart,remove,changeQty,total,setModal}){
+  return(
+    <div className="mbg" onClick={e=>{if(e.target===e.currentTarget)close()}}>
+      <div className="modal">
+        <div className="mhead">
+          <h2>🛒 カート ({cart.length}点)</h2>
+          <button className="xbtn" onClick={close}>✕</button>
+        </div>
+        <div className="mbody">
+          {cart.length===0
+            ?<div className="empty">カートは空です</div>
+            :<>
+              {cart.map(item=>(
+                <div key={item.id} className="citem">
+                  <img className="cimg2" src={item.img} alt={item.name} onError={e=>{e.target.src="https://placehold.co/65/0a1520/00f0ff?text=IMG"}}/>
+                  <div className="cinfo">
+                    <div className="cname2">{item.name}</div>
+                    <div className="cprice2">¥{item.price.toLocaleString()}</div>
+                    <div className="qctrl">
+                      <button className="qbtn" onClick={()=>changeQty(item.id,-1)}>−</button>
+                      <span style={{fontSize:"14px",minWidth:"22px",textAlign:"center",fontWeight:"600"}}>{item.qty}</span>
+                      <button className="qbtn" onClick={()=>changeQty(item.id,1)}>＋</button>
+                      <span style={{fontSize:"12px",color:"#6a90b0",marginLeft:"4px"}}>小計: ¥{(item.price*item.qty).toLocaleString()}</span>
+                      <button style={{marginLeft:"auto",background:"transparent",border:"none",color:"#ff3366",cursor:"pointer",fontSize:"13px"}} onClick={()=>remove(item.id)}>✕ 削除</button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              <div className="trow">
+                <span>合計金額</span>
+                <span className="tprice">¥{total.toLocaleString()}</span>
+              </div>
+              <button className="bfull bcyan" onClick={()=>{close();setModal("order")}}>購入手続きへ →</button>
+            </>
+          }
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function OrderModal({close,cart,total,setCart,setModal}){
+  return(
+    <div className="mbg" onClick={e=>{if(e.target===e.currentTarget)close()}}>
+      <div className="modal">
+        <div className="mhead">
+          <h2>📦 ご購入について</h2>
+          <button className="xbtn" onClick={close}>✕</button>
+        </div>
+        <div className="mbody">
+          <div style={{marginBottom:"18px"}}>
+            <div style={{fontSize:"13px",color:"#6a90b0",marginBottom:"12px",fontWeight:"600"}}>ご注文内容の確認</div>
+            {cart.map(i=>(
+              <div key={i.id} style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"6px 0",borderBottom:"1px solid #1a3a5c"}}>
+                <span>{i.name} <span style={{color:"#6a90b0"}}>×{i.qty}</span></span>
+                <span style={{fontFamily:"'Orbitron',monospace",color:"#00f0ff"}}>¥{(i.price*i.qty).toLocaleString()}</span>
+              </div>
+            ))}
+            <div className="trow">
+              <span>合計金額</span>
+              <span className="tprice">¥{total.toLocaleString()}</span>
+            </div>
+          </div>
+          <div className="ttbox">
+            <h3>📩 ご購入を検討の方へ</h3>
+            <p>ご購入・お問い合わせは<br/>別のSNSでメッセージをお送りください。</p>
+            <p style={{marginTop:"10px",fontSize:"13px"}}>
+              <span style={{color:"#00f0ff",fontWeight:"700"}}>TikTok</span> : <strong>モハ</strong><br/>
+              <span style={{fontSize:"12px",color:"#6a90b0"}}>@user5410860884966</span>
+            </p>
+            <a className="ttlink" href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.22 6.22 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.73z"/></svg>
+              TikTokでモハに連絡する
+            </a>
+          </div>
+          <button className="bfull" style={{padding:"11px",border:"1px solid #1a3a5c",background:"transparent",color:"#6a90b0",borderRadius:"7px",cursor:"pointer",fontFamily:"'Rajdhani',sans-serif",fontSize:"14px"}} onClick={()=>setModal("cart")}>← カートに戻る</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AdminModal({close,products,setProducts,users}){
+  const [tab,setTab]=useState("list");
+  const [form,setForm]=useState({name:"",cat:CATS[1],price:"",img:"",desc:"",stock:""});
+  const [err,setErr]=useState("");
+  const [ok,setOk]=useState("");
+
+  function handleAdd(){
+    setErr("");setOk("");
+    if(!form.name.trim()||!form.price||!form.stock){setErr("商品名・価格・在庫は必須です");return;}
+    const imgUrl=form.img.trim()||"https://placehold.co/400x165/0a1520/00f0ff?text=NO+IMAGE";
+    setProducts(pp=>[...pp,{...form,id:Date.now(),price:parseInt(form.price),stock:parseInt(form.stock),img:imgUrl}]);
+    setOk("✓ 商品を追加しました！");
+    setForm({name:"",cat:CATS[1],price:"",img:"",desc:"",stock:""});
+    setTimeout(()=>setOk(""),3500);
+  }
+  function delProd(id){setProducts(pp=>pp.filter(p=>p.id!==id))}
+
+  return(
+    <div className="mbg" onClick={e=>{if(e.target===e.currentTarget)close()}}>
+      <div className="modal">
+        <div className="mhead">
+          <h2>⚙ 管理画面</h2>
+          <button className="xbtn" onClick={close}>✕</button>
+        </div>
+        <div className="mbody">
+          <div className="tabrow">
+            <div className={"tab"+(tab==="list"?" act":"")} onClick={()=>setTab("list")}>商品一覧</div>
+            <div className={"tab"+(tab==="add"?" act":"")} onClick={()=>setTab("add")}>商品追加</div>
+            <div className={"tab"+(tab==="users"?" act":"")} onClick={()=>setTab("users")}>ユーザー</div>
+          </div>
+
+          {tab==="list"&&(
+            <div className="asec">
+              <h3>登録商品一覧 — {products.length}点</h3>
+              {products.map(p=>(
+                <div key={p.id} className="prow">
+                  <img className="piimg" src={p.img} alt={p.name} onError={e=>{e.target.src="https://placehold.co/42/0a1520/00f0ff?text=IMG"}}/>
+                  <div className="pinfo">
+                    <div className="pname">{p.name}</div>
+                    <div className="pmeta">{p.cat} | ¥{p.price.toLocaleString()} | 在庫:{p.stock}</div>
+                  </div>
+                  <button className="dbtn" onClick={()=>delProd(p.id)}>削除</button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {tab==="add"&&(
+            <div>
+              {err&&<div className="err">{err}</div>}
+              {ok&&<div className="ok">{ok}</div>}
+              <input className="inp" placeholder="商品名 *" value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))}/>
+              <select className="inp" value={form.cat} onChange={e=>setForm(f=>({...f,cat:e.target.value}))}>
+                {CATS.slice(1).map(c=><option key={c}>{c}</option>)}
+              </select>
+              <input className="inp" type="number" placeholder="価格 (円) *" value={form.price} onChange={e=>setForm(f=>({...f,price:e.target.value}))}/>
+              <input className="inp" type="number" placeholder="在庫数 *" value={form.stock} onChange={e=>setForm(f=>({...f,stock:e.target.value}))}/>
+              <input className="inp" placeholder="画像URL (例: https://images.unsplash.com/...)" value={form.img} onChange={e=>setForm(f=>({...f,img:e.target.value}))}/>
+              {form.img&&<div><img src={form.img} alt="preview" style={{width:"100%",height:"130px",objectFit:"cover",borderRadius:"7px",marginBottom:"13px",border:"1px solid #1a3a5c"}} onError={e=>{e.target.style.display="none"}}/></div>}
+              <textarea className="inp" placeholder="商品説明 (任意)" rows="3" style={{resize:"vertical"}} value={form.desc} onChange={e=>setForm(f=>({...f,desc:e.target.value}))}/>
+              <button className="bfull bcyan" onClick={handleAdd}>＋ 商品を追加する</button>
+            </div>
+          )}
+
+          {tab==="users"&&(
+            <div className="asec">
+              <h3>登録ユーザー — {users.length}人</h3>
+              {users.length===0
+                ?<div style={{color:"#3a5a7a",fontSize:"13px",textAlign:"center",padding:"25px"}}>まだユーザーが登録されていません</div>
+                :users.map(u=>(
+                  <div key={u.id} className="urow">
+                    <div className="uav">{u.name[0].toUpperCase()}</div>
+                    <div className="uinfo">
+                      <div className="uname">{u.name}{u.isGoogle&&<span style={{marginLeft:"6px",fontSize:"10px",color:"#4285f4",border:"1px solid #4285f450",padding:"1px 5px",borderRadius:"8px"}}>Google</span>}</div>
+                      <div className="uemail">{u.email}</div>
+                    </div>
+                  </div>
+                ))
+              }
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
